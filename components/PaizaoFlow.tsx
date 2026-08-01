@@ -1,0 +1,66 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { PlanId } from "@/lib/plans";
+import HomeScreen from "./HomeScreen";
+import FormScreen from "./FormScreen";
+import ResultScreen from "./ResultScreen";
+
+export type Screen = "home" | "form" | "result";
+
+export interface FatherFormData {
+  fatherName: string;
+  childName: string;
+  birthDate: string;
+  message: string;
+  musicLink: string;
+}
+
+const EMPTY_FORM: FatherFormData = {
+  fatherName: "",
+  childName: "",
+  birthDate: "",
+  message: "",
+  musicLink: "",
+};
+
+export default function PaizaoFlow() {
+  const [screen, setScreen] = useState<Screen>("home");
+  const [plan, setPlan] = useState<PlanId>("forever");
+  const [form, setForm] = useState<FatherFormData>(EMPTY_FORM);
+
+  const goTo = useCallback((next: Screen) => {
+    setScreen(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const reset = useCallback(() => {
+    setForm(EMPTY_FORM);
+    setPlan("forever");
+    goTo("home");
+  }, [goTo]);
+
+  if (screen === "form") {
+    return (
+      <FormScreen
+        plan={plan}
+        form={form}
+        onChangeForm={setForm}
+        onBack={() => goTo("home")}
+        onSubmit={() => goTo("result")}
+      />
+    );
+  }
+
+  if (screen === "result") {
+    return <ResultScreen onCreateAnother={reset} />;
+  }
+
+  return (
+    <HomeScreen
+      plan={plan}
+      onSelectPlan={setPlan}
+      onStart={() => goTo("form")}
+    />
+  );
+}

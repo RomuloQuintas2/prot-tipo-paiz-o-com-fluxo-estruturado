@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: oklch(96% 0.012 255); }
+    a { color: oklch(45% 0.14 255); }
+    a:hover { color: oklch(35% 0.14 255); }
+  </style>
+  <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="1,1" style="display:none"></x-import>
+  <script src="./image-slot.js"></script>
+</helmet>
+
+<div style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 40px 16px 64px; font-family: 'Plus Jakarta Sans',sans-serif; box-sizing: border-box; color: #FFFFFF">
+
+  <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+    <div style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:15px; color:oklch(30% 0.08 255); letter-spacing:0.02em;">Meu Paizão — protótipo</div>
+    <div style="font-size:12px; color:oklch(50% 0.02 255);">home · formulário · resultado</div>
+  </div>
+
+  <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+    <sc-for list="{{ navItems }}" as="nav" hint-placeholder-count="4">
+      <button onClick="{{ nav.go }}" style="border:1.5px solid oklch(85% 0.03 255); background:oklch(99% 0.003 255); color:oklch(30% 0.05 255); padding:8px 16px; border-radius:999px; font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer;" style-hover="background:oklch(94% 0.02 255);">{{ nav.label }}</button>
+    </sc-for>
+  </div>
+
+  <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ 402 }}" height="{{ 874 }}" hint-size="402,874">
+
+    <!-- ============ HOME ============ -->
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <div data-screen-label="Home" style="min-height:100%; background:oklch(36% 0.17 259); box-sizing:border-box; padding:70px 0 0; display:flex; flex-direction:column; gap:36px;">
+
+        <div style="display:flex; align-items:center; justify-content:center; padding:0 20px;">
+          <img src="assets/logo-meu-paizao.png" alt="Meu Paizão" style="height:56px; width:auto;">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px; padding:0 20px;">
+          <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:32px; line-height:1.14;"><span style="color:oklch(97% 0.008 255);">O obrigado que ele</span><br><span style="color: #FCD520">vai guardar pra sempre.</span></div>
+          <div style="font-size:15.5px; font-weight:700; line-height:1.5; color:oklch(88% 0.015 255);">O <span style="color: #FCD520">contador desde que você nasceu</span>, as fotos de vocês dois e tudo que quer agradecer — pronta em <span style="color: #FCD520">5 minutos</span>, com <span style="color: #FCD520">QR Code</span>.</div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+            <button onClick="{{ scrollToPrecos }}" style="color: #FFFFFF; padding: 16px 20px; border-radius: 18px; font-family: 'Plus Jakarta Sans',sans-serif; font-weight: 800; font-size: 22px; cursor: pointer; background-color: #4C97DC; text-transform: none; border-width: 0px; border-style: solid; border-color: #000000; width: 347px; box-shadow: 0 0 0 6px rgba(76,151,220,0.25), 0 0 28px 6px rgba(76,151,220,0.55), 0 8px 20px rgba(0,0,0,0.3);" style-hover="background:oklch(42% 0.16 259);">Criar a página do meu pai</button>
+          </div>
+        </div>
+
+        <div style="margin: 0px; display: flex; align-items: center; justify-content: center">
+          <img src="assets/hero-phone-mock-cropped.png" alt="Mockup do celular" style="width: 100%; max-width: 180px; height: auto">
+        </div>
+
+        <div style="margin:0 20px; background:oklch(42% 0.16 259); border:2px solid oklch(52% 0.19 25); border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; box-shadow:0 0 0 3px oklch(52% 0.19 25 / 0.18);">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div style="width:7px; height:7px; border-radius:999px; background:oklch(58% 0.2 25); flex-shrink:0;"></div>
+            <div style="color:oklch(72% 0.18 25); font-size:11px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase;">Faltam para o Dia dos Pais</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <sc-for list="{{ countdownUnits }}" as="u" hint-placeholder-count="4">
+              <div style="flex:1; background:oklch(99% 0.003 255 / 0.08); border-radius:8px; padding:7px 4px; text-align:center; display:flex; flex-direction:column; gap:1px;">
+                <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:17px; color:oklch(99% 0.003 255);">{{ u.value }}</div>
+                <div style="font-size:8.5px; color:oklch(78% 0.02 255); text-transform:uppercase; letter-spacing:0.04em;">{{ u.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div id="como-funciona" style="display:flex; flex-direction:column; gap:16px; padding:0 20px;">
+          <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:23px; color:oklch(97% 0.008 255);">Como fazer?</div>
+          <sc-for list="{{ steps }}" as="step" hint-placeholder-count="4">
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+              <div style="width: 32px; height: 32px; border-radius: 999px; color: oklch(20% 0.06 255); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background-color: #FCD520">{{ step.n }}</div>
+              <div style="display:flex; flex-direction:column; gap:3px;">
+                <div style="font-weight:700; font-size:14.5px; color:oklch(96% 0.008 255);">{{ step.title }}</div>
+                <div style="font-size:13px; color:oklch(72% 0.02 255); line-height:1.5;">{{ step.desc }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div id="precos" style="display:flex; flex-direction:column; gap:14px; padding:0 20px;">
+          <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:23px; color:oklch(97% 0.008 255);">Preços</div>
+          <div style="display: flex; background: oklch(46% 0.15 259); border-radius: 18px; padding: 4px">
+            <button onClick="{{ selectAnnual }}" style="flex: 1; border: none; padding: 10px; border-radius: 18px; font-family: 'Plus Jakarta Sans',sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; background: {{ annualBg }}; color: {{ annualColorDark }}">1 ano</button>
+            <button onClick="{{ selectForever }}" style="flex: 1; border: none; padding: 10px; border-radius: 18px; font-family: 'Plus Jakarta Sans',sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; background: {{ foreverBg }}; color: {{ foreverColorDark }}">Para sempre</button>
+          </div>
+
+          <div style="border: 1.5px solid oklch(78% 0.16 85); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; background: oklch(42% 0.16 259); position: relative; border-color: #FCD520">
+            <div style="position:absolute; top:-12px; left:16px; background:oklch(58% 0.19 25); color:oklch(98% 0.008 255); font-size:10.5px; font-weight:800; letter-spacing:0.03em; text-transform:uppercase; padding:5px 12px; border-radius:999px;">Comece aqui</div>
+            <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:6px;">
+              <div style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:17px; color:oklch(96% 0.008 255);">{{ currentPlan.label }}</div>
+              <div style="font-family: 'Fredoka',sans-serif; font-weight: 700; font-size: 26px; color: #FCD520">{{ currentPlan.price }}</div>
+            </div>
+            <div style="font-size:12.5px; color:oklch(74% 0.02 255);">{{ currentPlan.duration }}</div>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:2px;">
+              <sc-for list="{{ currentPlan.features }}" as="f" hint-placeholder-count="4">
+                <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:oklch(88% 0.01 255);">
+                  <div style="width:6px; height:6px; border-radius:999px; background:#FCD520; flex-shrink:0;"></div>
+                  {{ f }}
+                </div>
+              </sc-for>
+            </div>
+            <button onClick="{{ goForm }}" style="margin-top: 6px; color: oklch(20% 0.06 255); border: none; padding: 14px; border-radius: 18px; font-family: 'Plus Jakarta Sans',sans-serif; font-weight: 800; font-size: 14.5px; cursor: pointer; background-color: #FCD520">Criar a página do meu pai</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px; padding:0 20px;">
+          <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:23px; color:oklch(97% 0.008 255);">Perguntas frequentes</div>
+          <sc-for list="{{ faqs }}" as="faq" hint-placeholder-count="5">
+            <div style="border-bottom:1px solid oklch(50% 0.13 259); padding:14px 0;">
+              <div onClick="{{ faq.toggle }}" style="display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;">
+                <div style="font-weight:700; font-size:14px; color:oklch(96% 0.008 255);">{{ faq.q }}</div>
+                <div style="width:20px; height:20px; border-radius:999px; border:1.5px solid oklch(70% 0.02 255); flex-shrink:0; position:relative;">
+                  <div style="position:absolute; top:50%; left:50%; width:8px; height:1.5px; background:oklch(90% 0.01 255); transform:translate(-50%,-50%);"></div>
+                  <sc-if value="{{ faq.closed }}" hint-placeholder-val="{{ true }}">
+                    <div style="position:absolute; top:50%; left:50%; width:1.5px; height:8px; background:oklch(90% 0.01 255); transform:translate(-50%,-50%);"></div>
+                  </sc-if>
+                </div>
+              </div>
+              <sc-if value="{{ faq.open }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size:13px; line-height:1.55; color:oklch(74% 0.02 255); margin-top:8px;">{{ faq.a }}</div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="margin:0 20px; background:oklch(42% 0.16 259); border-radius:18px; padding:24px 20px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center;">
+          <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:20px; color:oklch(97% 0.008 255); line-height:1.25;">Vamos fazer essa surpresa pro seu pai?</div>
+          <div style="font-size:13px; color:oklch(76% 0.02 255);">Demora menos de 5 minutos. É sério!</div>
+          <button onClick="{{ scrollToPrecos }}" style="width: 100%; color: oklch(20% 0.06 255); border: none; padding: 15px; border-radius: 18px; font-family: 'Plus Jakarta Sans',sans-serif; font-weight: 800; font-size: 14.5px; cursor: pointer; background-color: #FCD520">Criar a página do meu pai</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:8px; padding:24px 20px 32px; border-top:1px solid oklch(50% 0.13 259);">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <img src="assets/logo-meu-paizao.png" alt="Meu Paizão" style="height:26px; width:auto;">
+            <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:14px; color:oklch(97% 0.008 255);">Meu Paizão</div>
+          </div>
+          <div style="font-size: 11.5px; color: #FFFFFF; text-align: center">Uma homenagem simples pra quem sempre esteve ali.</div>
+          <div style="font-size: 10.5px; color: #FFFFFF; margin-top: 6px">Copyright © 2026 — Todos os direitos reservados</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ============ FORM ============ -->
+    <sc-if value="{{ isForm }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Formulário" style="min-height:100%; background:oklch(36% 0.17 259); box-sizing:border-box; padding:70px 20px 40px; display:flex; flex-direction:column; gap:20px;">
+
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button onClick="{{ goHome }}" style="border:none; background:none; font-size:20px; color:oklch(97% 0.008 255); cursor:pointer; padding:0;">←</button>
+          <div style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:18px; color:oklch(97% 0.008 255);">Conte a história de vocês</div>
+        </div>
+
+        <div style="background:#FCD520; color:oklch(20% 0.06 255); font-size:12px; font-weight:700; padding:6px 10px; border-radius:999px; align-self:flex-start;">Plano {{ currentPlan.label }}</div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <label style="font-family:'Fredoka',sans-serif; font-weight:600; font-size:16px; color:oklch(97% 0.008 255);">Nome do seu pai</label>
+          <input value="{{ fatherName }}" onChange="{{ setFatherName }}" placeholder="Ex: Seu Roberto" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; font-weight:700; color:oklch(98% 0.005 255); border:none; border-bottom:2.5px solid #FCD520; padding:8px 2px; outline:none; background:transparent;">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <label style="font-size:12.5px; font-weight:700; color:oklch(78% 0.02 259);">Seu nome</label>
+          <input value="{{ childName }}" onChange="{{ setChildName }}" placeholder="Quem está criando a página" style="font-family: 'Plus Jakarta Sans',sans-serif; font-size: 14.5px; color: oklch(98% 0.005 255); border: 1.5px solid oklch(50% 0.13 259); border-radius: 18px; padding: 11px 12px; outline: none; background: oklch(42% 0.16 259)">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <label style="font-size:12.5px; font-weight:700; color:oklch(78% 0.02 259);">Sua data de nascimento</label>
+          <div style="font-size:11.5px; color:oklch(70% 0.03 259); margin-top:-4px;">Usamos pra contar há quanto tempo você é filho(a) dele</div>
+          <input type="date" value="{{ birthDate }}" onChange="{{ setBirthDate }}" style="font-family: 'Plus Jakarta Sans',sans-serif; font-size: 14.5px; color: oklch(98% 0.005 255); border: 1.5px solid oklch(50% 0.13 259); border-radius: 18px; padding: 11px 12px; outline: none; background: oklch(42% 0.16 259)">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <label style="font-size:12.5px; font-weight:700; color:oklch(78% 0.02 259);">Fotos</label>
+          <div style="display:flex; gap:10px;">
+            <sc-for list="{{ photoSlots }}" as="slot" hint-placeholder-count="3">
+              <div style="flex: 1; aspect-ratio: 1; border: 1.5px dashed #FCD520; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: oklch(42% 0.16 259)">
+                <div style="width:26px; height:20px; border-radius:5px; background:#FCD520; position:relative;">
+                  <div style="position:absolute; top:-5px; left:9px; width:8px; height:6px; border-radius:2px 2px 0 0; background:#FCD520;"></div>
+                  <div style="position:absolute; inset:0; margin:auto; width:9px; height:9px; border-radius:999px; background:oklch(42% 0.16 259);"></div>
+                </div>
+                <div style="font-size:10px; font-weight:700; color:oklch(90% 0.01 259); text-align:center;">{{ slot }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <label style="font-size:12.5px; font-weight:700; color:oklch(78% 0.02 259);">O que você quer agradecer</label>
+          <textarea value="{{ message }}" onChange="{{ setMessage }}" placeholder="Obrigado por sempre..." rows="4" style="font-family: 'Plus Jakarta Sans',sans-serif; font-size: 14px; color: oklch(98% 0.005 255); border: 1.5px solid oklch(50% 0.13 259); border-radius: 18px; padding: 11px 12px; outline: none; resize: none; background: oklch(42% 0.16 259)"></textarea>
+        </div>
+
+        <sc-if value="{{ isForever }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <label style="font-size:12.5px; font-weight:700; color:oklch(78% 0.02 259);">Uma música (link do YouTube)</label>
+            <input value="{{ musicLink }}" onChange="{{ setMusicLink }}" placeholder="https://youtube.com/..." style="font-family: 'Plus Jakarta Sans',sans-serif; font-size: 14px; color: oklch(98% 0.005 255); border: 1.5px solid oklch(50% 0.13 259); border-radius: 18px; padding: 11px 12px; outline: none; background: oklch(42% 0.16 259)">
+          </div>
+        </sc-if>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:12px; font-weight:700; color:oklch(85% 0.02 259); text-align:center;">Como vai ficar 👇</div>
+          <div style="background:oklch(20% 0.03 259); border-radius:18px; padding:14px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="display:flex; gap:5px;">
+                <div style="width:9px; height:9px; border-radius:999px; background:oklch(58% 0.2 25);"></div>
+                <div style="width:9px; height:9px; border-radius:999px; background:#FCD520;"></div>
+                <div style="width:9px; height:9px; border-radius:999px; background:oklch(60% 0.13 150);"></div>
+              </div>
+              <div style="flex:1; background:oklch(98% 0.005 255); color:oklch(35% 0.02 255); font-size:11px; font-weight:600; padding:6px 10px; border-radius:8px; text-align:center;">meupaizao.com/{{ childSlug }}</div>
+            </div>
+
+            <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:14px; color:oklch(97% 0.008 255); text-align:center;">De {{ childDisplay }} para meu Paizão</div>
+
+            <div style="position:relative;">
+              <div style="width:100%; aspect-ratio:4/5; border-radius:12px; background:repeating-linear-gradient(45deg, oklch(44% 0.15 259), oklch(44% 0.15 259) 6px, oklch(38% 0.15 259) 6px, oklch(38% 0.15 259) 12px); display:flex; align-items:center; justify-content:center;">
+                <div style="font-family:monospace; font-size:10px; color:oklch(90% 0.01 259);">{{ carouselPhoto }}</div>
+              </div>
+              <sc-if value="{{ hasCarousel }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; gap:6px; justify-content:center; margin-top:8px;">
+                  <sc-for list="{{ carouselDots }}" as="dot" hint-placeholder-count="3">
+                    <button onClick="{{ dot.select }}" style="width:7px; height:7px; padding:0; border:none; border-radius:999px; cursor:pointer; background:{{ dot.bg }};"></button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="text-align:center; display:flex; flex-direction:column; gap:2px;">
+              <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:15px; color:oklch(98% 0.005 255);">{{ fatherDisplay }}</div>
+              <div style="font-size:11px; color:oklch(78% 0.02 259);">há {{ daysSince }} dias · {{ yearsSince }} anos que você é meu pai</div>
+            </div>
+            <div style="height:1px; background:oklch(45% 0.05 259);"></div>
+            <div style="font-size:12px; font-style:italic; line-height:1.5; color:oklch(88% 0.015 255); text-align:center;">"{{ messageDisplay }}"</div>
+          </div>
+        </div>
+
+        <button onClick="{{ goResult }}" style="margin-top: 6px; color: #FFFFFF; padding: 16px 20px; border-radius: 18px; font-family: 'Plus Jakarta Sans',sans-serif; font-weight: 800; font-size: 16px; cursor: pointer; background-color: #4C97DC; border: none; box-shadow: 0 0 0 6px rgba(76,151,220,0.25), 0 0 28px 6px rgba(76,151,220,0.55), 0 8px 20px rgba(0,0,0,0.3);" style-hover="background:oklch(42% 0.16 259);">Criar site</button>
+      </div>
+    </sc-if>
+
+    <!-- ============ RESULT ============ -->
+    <sc-if value="{{ isResult }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Resultado" style="min-height:100%; background:oklch(36% 0.17 259); box-sizing:border-box; padding:90px 24px 40px; display:flex; flex-direction:column; align-items:center; gap:18px; text-align:center;">
+
+        <div style="width:56px; height:56px; border-radius:999px; background:oklch(62% 0.19 150); display:flex; align-items:center; justify-content:center;">
+          <div style="width:22px; height:12px; border-left:3.5px solid oklch(98% 0.005 255); border-bottom:3.5px solid oklch(98% 0.005 255); transform:rotate(-45deg) translate(2px,-2px);"></div>
+        </div>
+
+        <div style="font-family:'Fredoka',sans-serif; font-weight:700; font-size:23px; color:oklch(97% 0.008 255);">Prontinho!</div>
+        <div style="font-size:14px; line-height:1.6; color:oklch(80% 0.02 259);">A página do seu pai já foi enviada para o seu e-mail, com o QR Code pronto pra imprimir ou compartilhar.</div>
+
+        <div style="width:170px; height:170px; border-radius:18px; background:repeating-conic-gradient(oklch(42% 0.16 259) 0% 25%, oklch(99% 0.003 255) 0% 50%) 0 0/24px 24px; border:1.5px solid oklch(50% 0.13 259); display:flex; align-items:center; justify-content:center; margin-top:6px;">
+          <div style="background:oklch(99% 0.003 255); padding:6px 10px; border-radius:6px; font-family:monospace; font-size:10.5px; color:oklch(30% 0.02 255); letter-spacing:0.05em;">QR CODE</div>
+        </div>
+
+        <div style="font-size:12px; color:oklch(78% 0.02 259);">Escaneie ou envie o link direto pro seu pai.</div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; width:100%; margin-top:10px;">
+          <button style="background:#FCD520; color:oklch(20% 0.06 255); border:none; padding:15px; border-radius:18px; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:14.5px; cursor:pointer;">Baixar QR Code</button>
+          <button onClick="{{ goHome }}" style="background:none; color:oklch(97% 0.008 255); border:1.5px solid oklch(60% 0.13 259); padding:14px; border-radius:18px; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:14.5px; cursor:pointer;">Criar outra página</button>
+        </div>
+      </div>
+    </sc-if>
+
+  </x-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    screen: 'home',
+    plan: 'forever',
+    fatherName: '',
+    childName: '',
+    birthDate: '',
+    message: '',
+    musicLink: '',
+    now: Date.now(),
+    faqOpen: 0,
+    carouselIndex: 0,
+  };
+
+  componentDidMount() {
+    this._t = setInterval(() => this.setState({ now: Date.now() }), 1000);
+    this._carousel = setInterval(() => {
+      const photos = this.state.plan === 'forever' ? 3 : 1;
+      if (photos > 1) this.setState(s => ({ carouselIndex: (s.carouselIndex + 1) % photos }));
+    }, 5000);
+  }
+
+  componentWillUnmount() {
+    clearInterval(this._t);
+    clearInterval(this._carousel);
+  }
+
+  go(screen) { this.setState({ screen }); }
+
+  renderVals() {
+    const s = this.state;
+    const target = new Date('2026-08-09T00:00:00-03:00').getTime();
+    let diff = Math.max(0, target - s.now);
+    const day = 24 * 60 * 60 * 1000;
+    const days = Math.floor(diff / day);
+    diff -= days * day;
+    const hours = Math.floor(diff / (60 * 60 * 1000));
+    diff -= hours * 60 * 60 * 1000;
+    const mins = Math.floor(diff / (60 * 1000));
+    diff -= mins * 60 * 1000;
+    const secs = Math.floor(diff / 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    const countdownUnits = [
+      { value: pad(days), label: 'dias' },
+      { value: pad(hours), label: 'horas' },
+      { value: pad(mins), label: 'min' },
+      { value: pad(secs), label: 'seg' },
+    ];
+
+    const plans = {
+      annual: {
+        label: '1 ano',
+        price: 'R$ 19',
+        duration: 'Página ativa por 1 ano',
+        photos: ['Foto'],
+        features: [
+          'Contador desde o nascimento dele(a)',
+          '1 foto',
+          'Mensagem livre de agradecimento',
+          'Sem música',
+        ],
+      },
+      forever: {
+        label: 'Para sempre',
+        price: 'R$ 39',
+        duration: 'Página vitalícia',
+        photos: ['Criança', 'Adolescente', 'Adulto'],
+        features: [
+          'Contador desde o nascimento dele(a)',
+          '3 fotos: criança, adolescente e adulto',
+          'Mensagem livre de agradecimento',
+          '1 música do YouTube',
+        ],
+      },
+    };
+    const currentPlan = plans[s.plan];
+    const isForever = s.plan === 'forever';
+
+    const steps = [
+      { n: '1', title: 'Conte a história de vocês', desc: 'Nome do seu pai, sua data de nascimento e o que você quer agradecer.' },
+      { n: '2', title: 'Escolha o plano e envie as fotos', desc: '1 foto no plano de 1 ano, ou 3 fotos (criança, adolescente e adulto) no Para Sempre.' },
+      { n: '3', title: 'Faça o pagamento', desc: 'Rápido e seguro.' },
+      { n: '4', title: 'Receba a página + QR Code no e-mail', desc: 'Pronta pra imprimir ou compartilhar direto com ele.' },
+    ];
+
+    const faqData = [
+      { q: 'O que é o Meu Paizão?', a: 'Uma página personalizada para agradecer ao seu pai: fotos, uma mensagem e um contador de há quanto tempo você é filho(a) dele. Entregue por e-mail com QR Code.' },
+      { q: 'Quais são as formas de pagamento?', a: 'Cartão de crédito, débito e Pix.' },
+      { q: 'Quanto tempo demora para receber o QR Code?', a: 'Assim que o pagamento é confirmado, em poucos minutos.' },
+      { q: 'A página tem validade?', a: 'No plano de 1 ano ela fica ativa por 12 meses. No plano Para Sempre, ela é vitalícia.' },
+      { q: 'Posso editar minha página depois de criá-la?', a: 'Sim, você pode ajustar fotos e mensagem depois da entrega.' },
+    ];
+    const faqs = faqData.map((f, i) => ({
+      ...f,
+      open: s.faqOpen === i,
+      closed: s.faqOpen !== i,
+      toggle: () => this.setState({ faqOpen: s.faqOpen === i ? -1 : i }),
+    }));
+
+    const navItems = [
+      { label: 'Home', go: () => this.go('home') },
+      { label: 'Formulário', go: () => this.go('form') },
+      { label: 'Resultado', go: () => this.go('result') },
+    ];
+
+    let daysSince = 0, yearsSince = 0;
+    const bd = s.birthDate ? new Date(s.birthDate + 'T00:00:00') : new Date('2000-06-12T00:00:00');
+    if (!isNaN(bd.getTime())) {
+      daysSince = Math.max(0, Math.floor((s.now - bd.getTime()) / day));
+      const nowD = new Date(s.now);
+      let y = nowD.getFullYear() - bd.getFullYear();
+      const m = nowD.getMonth() - bd.getMonth();
+      if (m < 0 || (m === 0 && nowD.getDate() < bd.getDate())) y--;
+      yearsSince = Math.max(0, y);
+    }
+
+    return {
+      isHome: s.screen === 'home',
+      isForm: s.screen === 'form',
+      isResult: s.screen === 'result',
+      isForever,
+      goHome: () => this.go('home'),
+      goForm: () => this.go('form'),
+      goResult: () => this.go('result'),
+      navItems,
+      steps,
+      faqs,
+      countdownUnits,
+      currentPlan,
+      photoSlots: currentPlan.photos,
+      selectAnnual: () => this.setState({ plan: 'annual' }),
+      selectForever: () => this.setState({ plan: 'forever' }),
+      scrollToComoFunciona: (e) => {
+        e.preventDefault();
+        const el = document.getElementById('como-funciona');
+        if (!el) return;
+        let p = el.parentElement;
+        while (p && !(p.scrollHeight > p.clientHeight + 4)) p = p.parentElement;
+        if (p) p.scrollTop = el.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - 70;
+      },
+      scrollToPrecos: (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        const el = document.getElementById('precos');
+        if (!el) return;
+        let p = el.parentElement;
+        while (p && !(p.scrollHeight > p.clientHeight + 4)) p = p.parentElement;
+        if (p) p.scrollTop = el.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - 70;
+      },
+      annualBg: s.plan === 'annual' ? '#FCD520' : 'transparent',
+      annualColor: s.plan === 'annual' ? 'oklch(26% 0.08 255)' : 'oklch(40% 0.03 255)',
+      annualColorDark: s.plan === 'annual' ? 'oklch(20% 0.06 255)' : 'oklch(80% 0.02 255)',
+      foreverBg: s.plan === 'forever' ? '#FCD520' : 'transparent',
+      foreverColor: s.plan === 'forever' ? 'oklch(26% 0.08 255)' : 'oklch(40% 0.03 255)',
+      foreverColorDark: s.plan === 'forever' ? 'oklch(20% 0.06 255)' : 'oklch(80% 0.02 255)',
+      fatherName: s.fatherName,
+      childName: s.childName,
+      birthDate: s.birthDate,
+      message: s.message,
+      musicLink: s.musicLink,
+      setFatherName: (e) => this.setState({ fatherName: e.target.value }),
+      setChildName: (e) => this.setState({ childName: e.target.value }),
+      setBirthDate: (e) => this.setState({ birthDate: e.target.value }),
+      setMessage: (e) => this.setState({ message: e.target.value }),
+      setMusicLink: (e) => this.setState({ musicLink: e.target.value }),
+      fatherDisplay: s.fatherName || 'Seu Pai',
+      childDisplay: s.childName || 'seu filho(a)',
+      messageDisplay: s.message || 'Obrigado por tudo que você fez por mim, sempre.',
+      daysSince,
+      yearsSince,
+      hasMusic: !!s.musicLink,
+      childSlug: (s.childName || 'seu-pai').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'seu-pai',
+      hasCarousel: currentPlan.photos.length > 1,
+      carouselPhoto: currentPlan.photos[Math.min(s.carouselIndex, currentPlan.photos.length - 1)],
+      carouselDots: currentPlan.photos.map((_, i) => ({
+        select: () => this.setState({ carouselIndex: i }),
+        bg: i === s.carouselIndex ? '#FCD520' : 'oklch(55% 0.02 259)',
+      })),
+    };
+  }
+}
+
+</script>
+</body>
+</html>
