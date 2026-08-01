@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PlanId } from "@/lib/plans";
 import HomeScreen from "./HomeScreen";
 import FormScreen from "./FormScreen";
@@ -14,6 +14,7 @@ export interface FatherFormData {
   birthDate: string;
   message: string;
   musicLink: string;
+  email: string;
 }
 
 const EMPTY_FORM: FatherFormData = {
@@ -22,12 +23,22 @@ const EMPTY_FORM: FatherFormData = {
   birthDate: "",
   message: "",
   musicLink: "",
+  email: "",
 };
 
 export default function PaizaoFlow() {
   const [screen, setScreen] = useState<Screen>("home");
   const [plan, setPlan] = useState<PlanId>("forever");
   const [form, setForm] = useState<FatherFormData>(EMPTY_FORM);
+
+  // Volta da AbacatePay: completionUrl aponta pra "/?slug=...&pago=1".
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("pago") === "1" && params.get("slug")) {
+      setScreen("result");
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
 
   const goTo = useCallback((next: Screen) => {
     setScreen(next);
@@ -41,26 +52,12 @@ export default function PaizaoFlow() {
   }, [goTo]);
 
   if (screen === "form") {
-    return (
-      <FormScreen
-        plan={plan}
-        form={form}
-        onChangeForm={setForm}
-        onBack={() => goTo("home")}
-        onSubmit={() => goTo("result")}
-      />
-    );
+    return <FormScreen plan={plan} form={form} onChangeForm={setForm} onBack={() => goTo("home")} />;
   }
 
   if (screen === "result") {
     return <ResultScreen onCreateAnother={reset} />;
   }
 
-  return (
-    <HomeScreen
-      plan={plan}
-      onSelectPlan={setPlan}
-      onStart={() => goTo("form")}
-    />
-  );
+  return <HomeScreen plan={plan} onSelectPlan={setPlan} onStart={() => goTo("form")} />;
 }

@@ -11,35 +11,47 @@ interface FormScreenProps {
   form: FatherFormData;
   onChangeForm: (form: FatherFormData) => void;
   onBack: () => void;
-  onSubmit: () => void;
 }
 
-export default function FormScreen({ plan, form, onChangeForm, onBack, onSubmit }: FormScreenProps) {
+export default function FormScreen({ plan, form, onChangeForm, onBack }: FormScreenProps) {
   const currentPlan = PLANS[plan];
-  const [photos, setPhotos] = useState<(string | null)[]>(() => currentPlan.photoSlots.map(() => null));
+  const [photoFiles, setPhotoFiles] = useState<(File | null)[]>(() =>
+    currentPlan.photoSlots.map(() => null),
+  );
+  const [photoPreviews, setPhotoPreviews] = useState<(string | null)[]>(() =>
+    currentPlan.photoSlots.map(() => null),
+  );
   const [carouselIndex, setCarouselIndex] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
-    setPhotos(currentPlan.photoSlots.map(() => null));
+    setPhotoFiles(currentPlan.photoSlots.map(() => null));
+    setPhotoPreviews(currentPlan.photoSlots.map(() => null));
     setCarouselIndex(0);
   }, [currentPlan.photoSlots]);
 
-  const hasCarousel = photos.length > 1;
+  const hasCarousel = photoPreviews.length > 1;
 
   useEffect(() => {
     if (!hasCarousel) return;
     const id = setInterval(() => {
-      setCarouselIndex((i) => (i + 1) % photos.length);
+      setCarouselIndex((i) => (i + 1) % photoPreviews.length);
     }, 5000);
     return () => clearInterval(id);
-  }, [hasCarousel, photos.length]);
+  }, [hasCarousel, photoPreviews.length]);
 
   function set<K extends keyof FatherFormData>(key: K, value: FatherFormData[K]) {
     onChangeForm({ ...form, [key]: value });
   }
 
   function handlePhotoPick(index: number, file: File | null) {
-    setPhotos((prev) => {
+    setPhotoFiles((prev) => {
+      const next = [...prev];
+      next[index] = file;
+      return next;
+    });
+    setPhotoPreviews((prev) => {
       const next = [...prev];
       const old = next[index];
       if (old) URL.revokeObjectURL(old);
@@ -58,7 +70,50 @@ export default function FormScreen({ plan, form, onChangeForm, onBack, onSubmit 
   const fatherDisplay = form.fatherName || "Seu Pai";
   const messageDisplay = form.message || "Obrigado por tudo que você fez por mim, sempre.";
   const childSlug = slugify(form.childName || "seu-pai");
-  const activePhoto = photos[Math.min(carouselIndex, photos.length - 1)];
+  const activePhoto = photoPreviews[Math.min(carouselIndex, photoPreviews.length - 1)];
+
+  async function handleSubmit() {
+    setSubmitError(null);
+
+    const selectedPhotos = photoFiles.filter((f): f is File => f !== null);
+    if (selectedPhotos.length === 0) {
+      setSubmitError("Envie pelo menos 1 foto antes de continuar.");
+      return;
+    }
+    if (!form.fatherName.trim()) {
+      setSubmitError("Conta pra gente o nome do seu pai.");
+      return;
+    }
+    if (!form.email.trim()) {
+      setSubmitError("Precisamos do seu e-mail pra enviar a página e o QR Code.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const body = new FormData();
+      body.set("plan", plan);
+      body.set("fatherName", form.fatherName);
+      body.set("childName", form.childName);
+      body.set("birthDate", form.birthDate);
+      body.set("message", form.message);
+      body.set("musicLink", form.musicLink);
+      body.set("email", form.email);
+      selectedPhotos.forEach((file) => body.append("photos", file));
+
+      const res = await fetch("/api/checkout", { method: "POST", body });
+      const json = await res.json();
+
+      if (!res.ok || !json.checkoutUrl) {
+        throw new Error(json.error || "Não deu pra iniciar o pagamento. Tenta de novo.");
+      }
+
+      window.location.href = json.checkoutUrl;
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Algo deu errado. Tenta de novo.");
+      setSubmitting(false);
+    }
+  }
 
   return (
     <main className={styles.page}>
@@ -99,6 +154,21 @@ export default function FormScreen({ plan, form, onChangeForm, onBack, onSubmit 
         </div>
 
         <div className={styles.field}>
+          <label className={styles.label} htmlFor="email">
+            Seu e-mail
+          </label>
+          <div className={styles.hint}>É pra onde mandamos a página e o QR Code depois do pagamento</div>
+          <input
+            id="email"
+            type="email"
+            className={styles.input}
+            value={form.email}
+            onChange={(e) => set("email", e.target.value)}
+            placeholder="voce@email.com"
+          />
+        </div>
+
+        <div className={styles.field}>
           <label className={styles.label} htmlFor="birthDate">
             Sua data de nascimento
           </label>
@@ -117,8 +187,8 @@ export default function FormScreen({ plan, form, onChangeForm, onBack, onSubmit 
           <div className={styles.photoRow}>
             {currentPlan.photoSlots.map((slotLabel, i) => (
               <label className={styles.photoSlot} key={`${slotLabel}-${i}`}>
-                {photos[i] ? (
-                  <img src={photos[i] as string} alt={slotLabel} />
+                {photoPreviews[i] ? (
+                  <img src={photoPreviews[i] as string} alt={slotLabel} />
                 ) : (
                   <>
                     <div className={styles.photoSlotIcon} />
@@ -189,7 +259,7 @@ export default function FormScreen({ plan, form, onChangeForm, onBack, onSubmit 
               </div>
               {hasCarousel && (
                 <div className={styles.carouselDots}>
-                  {photos.map((_, i) => (
+                  {photoPreviews.map((_, i) => (
                     <button
                       key={i}
                       className={styles.carouselDot}
@@ -213,8 +283,10 @@ export default function FormScreen({ plan, form, onChangeForm, onBack, onSubmit 
           </div>
         </div>
 
-        <button className={styles.ctaPrimary} onClick={onSubmit}>
-          Criar site
+        {submitError && <div className={styles.errorMessage}>{submitError}</div>}
+
+        <button className={styles.ctaPrimary} onClick={handleSubmit} disabled={submitting}>
+          {submitting ? "Enviando..." : "Criar site"}
         </button>
       </div>
     </main>

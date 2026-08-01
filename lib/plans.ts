@@ -1,9 +1,15 @@
 export type PlanId = "annual" | "forever";
 
+// Valor de `orders.plano` no Supabase — não é o mesmo texto do PlanId interno.
+export type PlanDbValue = "1-ano" | "para-sempre";
+
 export interface Plan {
   id: PlanId;
+  dbValue: PlanDbValue;
   label: string;
   price: string;
+  priceCents: number;
+  abacatepayProductId: string;
   duration: string;
   photoSlots: string[];
   features: string[];
@@ -13,8 +19,11 @@ export interface Plan {
 export const PLANS: Record<PlanId, Plan> = {
   annual: {
     id: "annual",
+    dbValue: "1-ano",
     label: "1 ano",
     price: "R$ 29",
+    priceCents: 2900,
+    abacatepayProductId: "prod_WQ2GwmnMEPKK1sETJJFpeDaN",
     duration: "Página ativa por 1 ano",
     photoSlots: ["Foto"],
     features: [
@@ -27,8 +36,11 @@ export const PLANS: Record<PlanId, Plan> = {
   },
   forever: {
     id: "forever",
+    dbValue: "para-sempre",
     label: "Para sempre",
     price: "R$ 49",
+    priceCents: 4900,
+    abacatepayProductId: "prod_Uy6jbTLsUSrMrjfbE5pEmkAA",
     duration: "Página vitalícia",
     photoSlots: ["Criança", "Adolescente", "Adulto"],
     features: [
@@ -40,3 +52,7 @@ export const PLANS: Record<PlanId, Plan> = {
     hasMusic: true,
   },
 };
+
+export function planByDbValue(value: string): Plan | undefined {
+  return Object.values(PLANS).find((p) => p.dbValue === value);
+}

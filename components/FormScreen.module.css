@@ -352,3 +352,18 @@
 .ctaPrimary:hover {
   background: oklch(42% 0.16 259);
 }
+
+.ctaPrimary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.errorMessage {
+  background: oklch(30% 0.1 25 / 0.4);
+  border: 1px solid oklch(58% 0.19 25);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: oklch(90% 0.05 25);
+  font-size: 13px;
+  line-height: 1.4;
+}
