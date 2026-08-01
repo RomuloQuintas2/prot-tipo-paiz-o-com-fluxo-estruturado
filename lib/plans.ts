@@ -14,7 +14,7 @@ export const PLANS: Record<PlanId, Plan> = {
   annual: {
     id: "annual",
     label: "1 ano",
-    price: "R$ 19",
+    price: "R$ 29",
     duration: "Página ativa por 1 ano",
     photoSlots: ["Foto"],
     features: [
@@ -28,7 +28,7 @@ export const PLANS: Record<PlanId, Plan> = {
   forever: {
     id: "forever",
     label: "Para sempre",
-    price: "R$ 39",
+    price: "R$ 49",
     duration: "Página vitalícia",
     photoSlots: ["Criança", "Adolescente", "Adulto"],
     features: [
