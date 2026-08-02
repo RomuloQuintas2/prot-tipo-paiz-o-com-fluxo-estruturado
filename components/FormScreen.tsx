@@ -204,6 +204,9 @@ export default function FormScreen({ plan, form, onChangeForm, onBack }: FormScr
               </label>
             ))}
           </div>
+          <div className={styles.hint}>
+            Deu erro ao enviar? Tenta trocar por uma foto em JPG ou PNG, ou escolher outra.
+          </div>
         </div>
 
         <div className={styles.field}>
