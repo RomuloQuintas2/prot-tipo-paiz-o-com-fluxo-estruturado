@@ -99,7 +99,7 @@
 
 .heroImage {
   width: 100%;
-  max-width: 221px;
+  max-width: 199px;
   height: auto;
 }
 
@@ -172,6 +172,16 @@
   flex-direction: column;
   gap: 16px;
   padding: 0 20px;
+}
+
+/* Espaço extra entre "Como fazer?", "Preços", FAQ e o card de fechamento,
+   pra marcar mais claramente onde cada seção começa e termina.
+   Seletor composto (.x.extraTopSpace) pra vencer o `margin: 0 20px` do .closingCard
+   independente da ordem das regras no arquivo. */
+.section.extraTopSpace,
+.faqSection.extraTopSpace,
+.closingCard.extraTopSpace {
+  margin-top: 28px;
 }
 
 .sectionTitle {

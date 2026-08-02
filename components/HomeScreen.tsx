@@ -101,7 +101,7 @@ export default function HomeScreen({ plan, onSelectPlan, onStart }: HomeScreenPr
           </div>
         </div>
 
-        <div id="precos" className={styles.section}>
+        <div id="precos" className={`${styles.section} ${styles.extraTopSpace}`}>
           <div className={styles.sectionTitle}>Preços</div>
 
           {/* Mobile: pill toggle + single highlighted card */}
@@ -170,7 +170,7 @@ export default function HomeScreen({ plan, onSelectPlan, onStart }: HomeScreenPr
           </div>
         </div>
 
-        <div className={styles.faqSection}>
+        <div className={`${styles.faqSection} ${styles.extraTopSpace}`}>
           <div className={styles.sectionTitle}>Perguntas frequentes</div>
           {FAQS.map((faq, i) => {
             const isOpen = openFaq === i;
@@ -192,7 +192,7 @@ export default function HomeScreen({ plan, onSelectPlan, onStart }: HomeScreenPr
           })}
         </div>
 
-        <div className={styles.closingCard}>
+        <div className={`${styles.closingCard} ${styles.extraTopSpace}`}>
           <div className={styles.closingTitle}>Vamos fazer essa surpresa pro seu pai?</div>
           <div className={styles.closingSubtitle}>Demora menos de 5 minutos. É sério!</div>
           <button className={styles.ctaGold} style={{ width: "100%" }} onClick={() => scrollToId("precos")}>

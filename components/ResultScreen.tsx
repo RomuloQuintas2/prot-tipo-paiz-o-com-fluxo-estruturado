@@ -14,10 +14,13 @@ export default function ResultScreen({ onCreateAnother }: ResultScreenProps) {
           <div className={styles.checkMark} />
         </div>
 
-        <div className={styles.title}>Muito obrigado!</div>
+        <div className={styles.headerGroup}>
+          <div className={styles.title}>Pagamento confirmado!</div>
+          <div className={styles.thanks}>Muito obrigado por essa homenagem. 💙</div>
+        </div>
         <div className={styles.subtitle}>
-          Assim que a gente confirmar seu pagamento, vamos te enviar por e-mail o link da página
-          do seu pai e o QR Code, prontos pra imprimir ou compartilhar.
+          Em instantes você recebe no seu e-mail o link da página do seu pai e o QR Code,
+          prontos pra imprimir ou compartilhar essa surpresa.
         </div>
 
         <div className={styles.actions}>

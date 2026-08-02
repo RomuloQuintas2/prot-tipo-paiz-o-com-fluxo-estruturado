@@ -21,6 +21,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createHmac, timingSafeEqual } from 'crypto'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { planByDbValue } from '@/lib/plans'
+import { sendConfirmationEmail } from '@/lib/email'
 
 const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000
 
@@ -123,8 +124,16 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'db update failed' }, { status: 500 })
       }
 
-      // TODO: disparar e-mail de confirmação com o link da página (seudominio.com/p/{slug})
-      // await sendConfirmationEmail(order)
+      try {
+        await sendConfirmationEmail({
+          toEmail: order.email_cliente,
+          fatherName: order.nome_pai,
+          slug: order.slug,
+        })
+      } catch (emailError) {
+        // Não falha o webhook por causa do e-mail — o pedido já está marcado como pago.
+        console.error('[abacatepay-webhook] erro ao enviar e-mail de confirmação', emailError)
+      }
 
       console.log(`[abacatepay-webhook] pedido ${orderSlug} marcado como pago`)
       break
