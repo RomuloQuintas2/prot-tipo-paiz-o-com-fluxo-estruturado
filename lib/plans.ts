@@ -9,7 +9,6 @@ export interface Plan {
   label: string;
   price: string;
   priceCents: number;
-  abacatepayProductId: string;
   duration: string;
   photoSlots: string[];
   features: string[];
@@ -23,7 +22,6 @@ export const PLANS: Record<PlanId, Plan> = {
     label: "1 ano",
     price: "R$ 29",
     priceCents: 2900,
-    abacatepayProductId: "prod_WQ2GwmnMEPKK1sETJJFpeDaN",
     duration: "Página ativa por 1 ano",
     photoSlots: ["Foto"],
     features: [
@@ -40,7 +38,6 @@ export const PLANS: Record<PlanId, Plan> = {
     label: "Para sempre",
     price: "R$ 49",
     priceCents: 4900,
-    abacatepayProductId: "prod_Uy6jbTLsUSrMrjfbE5pEmkAA",
     duration: "Página vitalícia",
     photoSlots: ["Criança", "Adolescente", "Adulto"],
     features: [

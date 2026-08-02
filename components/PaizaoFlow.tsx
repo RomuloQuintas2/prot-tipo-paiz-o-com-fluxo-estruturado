@@ -31,7 +31,7 @@ export default function PaizaoFlow() {
   const [plan, setPlan] = useState<PlanId>("forever");
   const [form, setForm] = useState<FatherFormData>(EMPTY_FORM);
 
-  // Volta da AbacatePay: completionUrl aponta pra "/?slug=...&pago=1".
+  // Volta do Mercado Pago: back_urls.success aponta pra "/?slug=...&pago=1".
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("pago") === "1" && params.get("slug")) {

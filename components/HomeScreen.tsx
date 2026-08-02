@@ -7,7 +7,7 @@ import { useCountdown } from "@/lib/useCountdown";
 import styles from "./HomeScreen.module.css";
 
 const LOGO_SRC = "/assets/logo-meu-paizao.png";
-const HERO_PHONE_SRC = "/assets/hero-phone-mock-cropped.png";
+const HERO_PHONE_SRC = "/assets/hero-phone-mock.png";
 
 interface HomeScreenProps {
   plan: PlanId;

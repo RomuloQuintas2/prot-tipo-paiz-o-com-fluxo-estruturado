@@ -1,18 +1,18 @@
 // app/api/checkout/route.ts
 //
 // Recebe o formulário preenchido (multipart/form-data), grava o pedido e as fotos
-// no Supabase (status "pendente") e abre um checkout na AbacatePay. O front-end
-// redireciona o navegador pra `checkoutUrl` retornada. Quando o pagamento é
-// confirmado, quem atualiza o pedido pra "pago" é o webhook em
-// app/api/webhooks/abacatepay/route.ts (usando o `externalId` = slug do pedido).
+// no Supabase (status "pendente") e abre uma preference de pagamento no Mercado
+// Pago. O front-end redireciona o navegador pro `checkoutUrl` retornado. Quando o
+// pagamento é confirmado, quem atualiza o pedido pra "pago" é o webhook em
+// app/api/webhooks/mercadopago/route.ts (usando o `external_reference` = slug).
 
 import { NextRequest, NextResponse } from 'next/server'
 import { PLANS, PlanId } from '@/lib/plans'
 import { generateOrderSlug } from '@/lib/slug'
 import { getSupabaseAdmin } from '@/lib/supabase'
+import { getPreferenceClient } from '@/lib/mercadopago'
 
 const STORAGE_BUCKET = 'meupaizao-fotos'
-const ABACATEPAY_API_URL = 'https://api.abacatepay.com/v2/checkouts/create'
 const MAX_SLUG_ATTEMPTS = 5
 
 function isValidPlanId(value: FormDataEntryValue | null): value is PlanId {
@@ -36,9 +36,8 @@ export async function POST(req: NextRequest) {
 }
 
 async function handleCheckout(req: NextRequest) {
-  const abacatepayApiKey = process.env.ABACATEPAY_API_KEY
-  if (!abacatepayApiKey) {
-    console.error('[checkout] ABACATEPAY_API_KEY não configurada')
+  if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
+    console.error('[checkout] MERCADOPAGO_ACCESS_TOKEN não configurada')
     return NextResponse.json(
       { error: 'Pagamento indisponível no momento. Tenta de novo em instantes.' },
       { status: 500 },
@@ -93,7 +92,6 @@ async function handleCheckout(req: NextRequest) {
       .insert({
         slug,
         plano: plan.dbValue,
-        abacatepay_product_id: plan.abacatepayProductId,
         status: 'pendente',
         nome_pai: fatherName,
         remetente: childName || null,
@@ -150,40 +148,46 @@ async function handleCheckout(req: NextRequest) {
     }
   }
 
-  // 3. Abre o checkout na AbacatePay.
+  // 3. Abre a preference de pagamento no Mercado Pago.
   const origin = req.nextUrl.origin
-  const abacateRes = await fetch(ABACATEPAY_API_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${abacatepayApiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      items: [{ id: plan.abacatepayProductId, quantity: 1 }],
-      externalId: slug,
-      returnUrl: `${origin}/?voltou=1`,
-      completionUrl: `${origin}/?slug=${slug}&pago=1`,
-      metadata: { slug },
-      // CARD ainda não está habilitado na loja (sandbox) — só PIX por enquanto.
-      // Assim que habilitar cartão no dashboard, troca pra ["PIX", "CARD"].
-      methods: ['PIX'],
-    }),
-  })
+  const completionUrl = `${origin}/?slug=${slug}&pago=1`
+  const isHttps = origin.startsWith('https://')
 
-  const abacateJson = await abacateRes.json().catch(() => null)
+  try {
+    const preference = await getPreferenceClient().create({
+      body: {
+        items: [
+          {
+            id: plan.id,
+            title: `Meu Paizão — ${plan.label}`,
+            quantity: 1,
+            unit_price: plan.priceCents / 100,
+            currency_id: 'BRL',
+          },
+        ],
+        external_reference: slug,
+        payer: { email },
+        back_urls: {
+          success: completionUrl,
+          pending: completionUrl,
+          failure: `${origin}/?voltou=1`,
+        },
+        // auto_return exige URL https — em dev local (http) deixamos o usuário
+        // clicar pra voltar manualmente.
+        ...(isHttps ? { auto_return: 'approved' } : {}),
+        notification_url: `${origin}/api/webhooks/mercadopago`,
+      },
+    })
 
-  if (!abacateRes.ok || !abacateJson?.success || !abacateJson?.data?.url) {
-    console.error('[checkout] erro ao criar checkout na AbacatePay', abacateJson)
+    const checkoutUrl = preference.init_point ?? preference.sandbox_init_point
+    if (!checkoutUrl) {
+      console.error('[checkout] preference sem init_point', preference)
+      return NextResponse.json({ error: 'falha ao iniciar pagamento' }, { status: 502 })
+    }
+
+    return NextResponse.json({ checkoutUrl, slug })
+  } catch (mpError) {
+    console.error('[checkout] erro ao criar preference no Mercado Pago', mpError)
     return NextResponse.json({ error: 'falha ao iniciar pagamento' }, { status: 502 })
   }
-
-  const checkoutId = abacateJson.data.id as string | undefined
-  if (checkoutId) {
-    await supabaseAdmin
-      .from('orders')
-      .update({ abacatepay_checkout_id: checkoutId })
-      .eq('id', orderId)
-  }
-
-  return NextResponse.json({ checkoutUrl: abacateJson.data.url, slug })
 }
