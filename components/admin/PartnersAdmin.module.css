@@ -1,0 +1,172 @@
+.page {
+  min-height: 100vh;
+  background: var(--bg-deep);
+  padding: 40px 20px 64px;
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 26px;
+  color: var(--text-loud);
+}
+
+.card {
+  background: var(--bg-card);
+  border-radius: 18px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cardTitle {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--text-loud);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.input {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  color: var(--text-bright);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  outline: none;
+  background: var(--bg-deep);
+  width: 100%;
+}
+
+.input::placeholder {
+  color: oklch(78% 0.02 255 / 0.5);
+}
+
+.ctaGold {
+  align-self: flex-start;
+  color: var(--yellow-ink);
+  border: none;
+  padding: 12px 22px;
+  border-radius: 14px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  background-color: var(--yellow);
+}
+
+.ctaGold:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ctaGhost {
+  color: var(--text-loud);
+  border: 1.5px solid var(--border-soft);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.ctaGhost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.errorMessage {
+  background: oklch(30% 0.1 25 / 0.4);
+  border: 1px solid oklch(58% 0.19 25);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: oklch(90% 0.05 25);
+  font-size: 13px;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 760px;
+}
+
+.table th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 10px;
+  border-bottom: 1px solid oklch(50% 0.13 259 / 0.4);
+  color: var(--text-body);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badgePendente {
+  background: oklch(58% 0.19 25 / 0.25);
+  color: oklch(85% 0.1 25);
+}
+
+.badgeEmDia {
+  background: oklch(62% 0.19 150 / 0.25);
+  color: oklch(85% 0.12 150);
+}
+
+.emptyState {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  padding: 8px 0;
+}

@@ -71,7 +71,7 @@ async function handleWebhook(req: NextRequest) {
   if (payment.status === 'approved') {
     const { data: existingOrder, error: fetchError } = await supabaseAdmin
       .from('orders')
-      .select('plano')
+      .select('plano, partner_id, valor_centavos')
       .eq('slug', orderSlug)
       .single()
 
@@ -115,6 +115,14 @@ async function handleWebhook(req: NextRequest) {
       console.error('[mercadopago-webhook] erro ao enviar e-mail de confirmação', emailError)
     }
 
+    if (existingOrder.partner_id) {
+      await registerPartnerSale(supabaseAdmin, {
+        partnerId: existingOrder.partner_id,
+        orderId: order.id,
+        valorVenda: existingOrder.valor_centavos,
+      })
+    }
+
     console.log(`[mercadopago-webhook] pedido ${orderSlug} marcado como pago`)
   } else if (payment.status === 'rejected' || payment.status === 'cancelled') {
     await supabaseAdmin
@@ -126,4 +134,38 @@ async function handleWebhook(req: NextRequest) {
   }
 
   return NextResponse.json({ received: true })
+}
+
+// `partner_sales.order_id` tem UNIQUE — se o Mercado Pago reenviar a mesma
+// notificação (retry) a segunda inserção esbarra na constraint e é ignorada,
+// evitando contar a mesma venda duas vezes pro parceiro.
+async function registerPartnerSale(
+  supabaseAdmin: ReturnType<typeof getSupabaseAdmin>,
+  params: { partnerId: string; orderId: string; valorVenda: number },
+) {
+  const { data: partner, error: partnerError } = await supabaseAdmin
+    .from('partners')
+    .select('comissao_percentual')
+    .eq('id', params.partnerId)
+    .single()
+
+  if (partnerError || !partner) {
+    console.error('[mercadopago-webhook] parceiro não encontrado', params.partnerId, partnerError)
+    return
+  }
+
+  const valorComissao = Math.round((params.valorVenda * partner.comissao_percentual) / 100)
+
+  const { error: saleError } = await supabaseAdmin.from('partner_sales').insert({
+    partner_id: params.partnerId,
+    order_id: params.orderId,
+    valor_venda: params.valorVenda,
+    valor_comissao: valorComissao,
+    status: 'PENDENTE',
+  })
+
+  // 23505 = unique_violation (venda já registrada nesse pedido) — não é erro.
+  if (saleError && saleError.code !== '23505') {
+    console.error('[mercadopago-webhook] erro ao registrar venda do parceiro', saleError)
+  }
 }

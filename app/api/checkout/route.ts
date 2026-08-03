@@ -82,6 +82,20 @@ async function handleCheckout(req: NextRequest) {
 
   const supabaseAdmin = getSupabaseAdmin()
 
+  // Se o visitante chegou com ?ref=CODIGO (ver middleware.ts), atribui o
+  // pedido ao parceiro correspondente. Código inválido/cookie ausente = null,
+  // pedido segue normal sem afiliação.
+  let partnerId: string | null = null
+  const refCode = req.cookies.get('paizao_ref')?.value
+  if (refCode) {
+    const { data: partner } = await supabaseAdmin
+      .from('partners')
+      .select('id')
+      .eq('codigo', refCode)
+      .maybeSingle()
+    partnerId = partner?.id ?? null
+  }
+
   // 1. Cria o pedido (status "pendente"), tentando de novo se o slug colidir.
   let orderId: string | null = null
   let slug = ''
@@ -100,6 +114,7 @@ async function handleCheckout(req: NextRequest) {
         musica_url: plan.hasMusic && musicLink ? musicLink : null,
         email_cliente: email,
         valor_centavos: plan.priceCents,
+        partner_id: partnerId,
       })
       .select('id')
       .single()
