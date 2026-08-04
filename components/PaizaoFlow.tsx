@@ -5,6 +5,7 @@ import { PlanId } from "@/lib/plans";
 import HomeScreen from "./HomeScreen";
 import FormScreen from "./FormScreen";
 import ResultScreen from "./ResultScreen";
+import MetaPurchaseTracker from "./MetaPurchaseTracker";
 
 export type Screen = "home" | "form" | "result";
 
@@ -30,11 +31,14 @@ export default function PaizaoFlow() {
   const [screen, setScreen] = useState<Screen>("home");
   const [plan, setPlan] = useState<PlanId>("forever");
   const [form, setForm] = useState<FatherFormData>(EMPTY_FORM);
+  const [paidSlug, setPaidSlug] = useState<string | null>(null);
 
   // Volta do Mercado Pago: back_urls.success aponta pra "/?slug=...&pago=1".
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("pago") === "1" && params.get("slug")) {
+    const slug = params.get("slug");
+    if (params.get("pago") === "1" && slug) {
+      setPaidSlug(slug);
       setScreen("result");
       window.history.replaceState(null, "", window.location.pathname);
     }
@@ -56,7 +60,12 @@ export default function PaizaoFlow() {
   }
 
   if (screen === "result") {
-    return <ResultScreen onCreateAnother={reset} />;
+    return (
+      <>
+        {paidSlug && <MetaPurchaseTracker slug={paidSlug} />}
+        <ResultScreen onCreateAnother={reset} />
+      </>
+    );
   }
 
   return <HomeScreen plan={plan} onSelectPlan={setPlan} onStart={() => goTo("form")} />;

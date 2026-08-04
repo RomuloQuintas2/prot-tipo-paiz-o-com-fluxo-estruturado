@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Plus_Jakarta_Sans } from "next/font/google";
+import MetaPixel from "@/components/MetaPixel";
 import "./globals.css";
 
 const fredoka = Fredoka({
@@ -35,7 +36,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className={`${fredoka.variable} ${plusJakartaSans.variable}`}>
-      <body>{children}</body>
+      <body>
+        <MetaPixel />
+        {children}
+      </body>
     </html>
   );
 }

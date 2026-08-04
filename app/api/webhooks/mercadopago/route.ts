@@ -13,6 +13,7 @@ import { WebhookSignatureValidator, InvalidWebhookSignatureError } from 'mercado
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { planByDbValue } from '@/lib/plans'
 import { sendConfirmationEmail } from '@/lib/email'
+import { sendPurchaseEvent } from '@/lib/metaConversions'
 import { getPaymentClient } from '@/lib/mercadopago'
 
 const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000
@@ -121,6 +122,19 @@ async function handleWebhook(req: NextRequest) {
         orderId: order.id,
         valorVenda: existingOrder.valor_centavos,
       })
+    }
+
+    try {
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+      await sendPurchaseEvent({
+        slug: order.slug,
+        valueCents: existingOrder.valor_centavos,
+        customerEmail: order.email_cliente,
+        eventSourceUrl: `${siteUrl}/p/${order.slug}`,
+      })
+    } catch (metaError) {
+      // Não falha o webhook por causa do tracking — o pedido já está marcado como pago.
+      console.error('[mercadopago-webhook] erro ao enviar evento pro Meta', metaError)
     }
 
     console.log(`[mercadopago-webhook] pedido ${orderSlug} marcado como pago`)
